@@ -1,25 +1,74 @@
 # Lay
 
-Lay is an outreach workspace for students and early-career engineers exploring Indian startups. Import a CV or enter a profile, see why each founder ranks, review a personalized email, and track a test delivery and follow-up.
+Lay helps students and early-career engineers find relevant founders at Indian startups and write a personalized first email. Import your CV, see the evidence behind each match, and review your draft before sending a test to your own inbox. The directory includes 15 founders across 12 companies, with links to first-party sources.
 
 ## Run locally
 
-Requires Node.js 22.18 or later in the 22.x release line and npm. The app runs on Windows, macOS, or Linux.
+### 1. Check your tools
+
+Use Git and Node.js **22.18 or newer within the 22.x release line**. npm comes with Node.js. The commands below work in PowerShell, macOS Terminal, and Linux shells. The default setup uses a local SQLite database and captures test emails in Lay, so you can start without creating a database or connecting a mailbox.
 
 ```sh
+git --version
+node --version
+npm --version
+```
+
+### 2. Clone, install, and start
+
+```sh
+git clone https://github.com/mansiverma897993/lay.git
+cd lay
 npm ci
 npm run build
 npm start
 ```
 
-Open [Lay](http://127.0.0.1:4317). Choose **Create workspace** to set the local owner account. SQLite seeds the sourced directory and stores your profile, bookmarks, drafts, and outreach history. Sign out in the sidebar and use the same account to return to your saved work. `npm run dev` runs the development server with Vite.
+Keep the terminal open and visit [http://127.0.0.1:4317](http://127.0.0.1:4317). Lay creates `var/founderrelay.sqlite` on first run and loads the founder directory. To stop the server, press `Ctrl+C`. To reopen the workspace later, run `npm start` from the `lay` folder. The owner account, profile, saved founders, and outreach history are stored in that database.
+
+### 3. Try the full workflow
+
+1. Choose **Create workspace** and set up the local owner account. Use the same email and password to sign in on later visits.
+2. Open **My profile**. Upload a text-based PDF or a TXT CV up to 4 MB. PDFs can have up to 12 pages. You can also enter your profile by hand. Review the extracted projects, enter your target role, and save. Add LinkedIn, GitHub, X, or portfolio URLs to include them in your signature.
+3. Open **Discover founders**, select a founder, and review the match evidence and source links. Choose **Create email draft** and edit the subject or body. Use **Regenerate** to refresh the draft for a different role.
+4. Choose **Test send** and confirm. In the default **Local capture** mode, the test receipt appears in the outreach record. You can also save a follow-up outcome and note there.
+
+## Develop and test
+
+Stop any running copy of Lay before starting it in development mode. After `npm ci`, use `npm run dev` to run the frontend and API on the same local URL with frontend hot reload and backend file watching.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the development server at port 4317 |
+| `npm run build` | Build the frontend into `dist/` |
+| `npm start` | Serve the built frontend and API together |
+| `npm test` | Check account access, CV parsing, matching, drafts, test delivery, and the Vercel API entry point |
+| `npm run audit:directory` | Check public MX records for the company domains |
+
+### Troubleshooting
+
+| If you see this | Try this |
+| --- | --- |
+| Node version or engine error | Run `node --version` and use Node.js 22.18 or later within 22.x. Reopen your terminal after changing versions. |
+| Server asks you to build first | Run `npm run build`, then `npm start`. |
+| Port 4317 is already in use | Stop the other server, or create a `.env` file in the project root with `PORT=4318` and restart. Open `http://127.0.0.1:4318`. |
+| **Create workspace** is missing | A local owner already exists. Choose **Sign in** and use the account you created for this database. |
+| A scanned résumé has little selectable text | Upload a text-based PDF or TXT, or enter your profile manually. |
+
+## Connect a mailbox locally (optional)
+
+Open **Mail settings** and connect Gmail using a Google app password. Lay verifies the connection before storing the credential encrypted in SQLite with a local key file. Approved tests go to the connected Gmail address. Choose **Disconnect Gmail** to remove the saved credential. [Google app-password setup](https://support.google.com/accounts/answer/185833)
+
+For another SMTP provider, copy [`.env.example`](.env.example) to `.env`, fill in the `SMTP_*` values, and set `TEST_RECIPIENT` to a mailbox you control. Restart Lay after saving the file. SMTP tests use that fixed destination and prefix the subject with `[Lay test]`. Keep `.env`, the database, and the mailbox key private.
+
+A completed SMTP receipt means the mail server accepted the test. If SMTP fails with an uncertain result, Lay keeps the draft pending to avoid a duplicate. Check the test inbox before retrying. Follow-up outcomes are recorded manually.
 
 ## Deploy on Vercel
 
 1. Create a Turso database and a database auth token with write access. Copy the database URL and auth token into Vercel’s environment settings. [Turso database quickstart](https://docs.turso.tech/quickstart)
 2. Import the GitHub repo in Vercel with the repo root, **Vite** framework preset, and **Node.js 22.x**. `vercel.json` sets the build command and routes `/api/*` on the same domain to the Express function.
 3. Configure the variables below for Production, then deploy. If you enable Preview deployments, use a separate database and token for Preview.
-4. Open the production URL. Check that `/api/health` returns `{"ok":true}`. On the homepage, choose **Create workspace**, enter your private setup code, and create the owner account. Follow the walkthrough below to check that the draft and test receipt survive a sign-out and sign-in.
+4. Open the production URL. Check that `/api/health` returns `{"ok":true}`. On the homepage, choose **Create workspace**, enter your private setup code, and create the owner account. Follow the [walkthrough](#3-try-the-full-workflow) to check that a draft and test receipt survive signing out and back in.
 
 | Variable | Value |
 | --- | --- |
@@ -30,39 +79,20 @@ Open [Lay](http://127.0.0.1:4317). Choose **Create workspace** to set the local 
 
 Generate the optional key privately with `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"`. Keep the same key across deployments so Lay can open the saved Gmail credential. Test capture works without the key. The hosted workspace supports one owner and starts with a fresh database. It seeds the public founder directory automatically.
 
-## Two-minute walkthrough
+## How Lay works
 
-1. Open **My profile**. Upload a text-based PDF or TXT CV or enter your background manually. Review the extracted projects and links, enter a target role, and save. Add LinkedIn, GitHub, X, and a portfolio URL to include them in your signature.
-2. Open **Discover founders** and select a founder. Their profile shows the facts contributing to the ranking and links to their first-party sources.
-3. Create an email draft. It picks résumé projects for the role and company and adds the saved links. Edit the subject or body, or use **Regenerate** to change the role and refresh an earlier draft. Choose **Test send** and confirm.
-4. In the outreach record, choose an outcome, add a note, and save it. Reload the page to see the persisted receipt, outcome, and activity history.
+The founder directory is curated from first-party company and founder references. Product and skill tags describe what each company works on. The directory audit checks which company domains have mail routing configured through public MX records.
 
-## Test delivery
+Matching uses normalized exact overlap and a small alias map. The score adds up to 100 points across skills (44), product interests (18), shared education (14), overlapping past employers (12), and city (12). Each founder profile shows which facts contributed to the score.
 
-Test capture works without mail credentials. For Gmail self-send, open **Mail settings** and connect a Gmail account using a Google app password. The app verifies the SMTP connection and stores the app password encrypted using the local key file or the hosted `MAILBOX_KEY_BASE64` key. Gmail tests go to the connected address, and **Disconnect Gmail** removes the saved credential. Keep the encryption key and database private. [Google app-password requirements](https://support.google.com/accounts/answer/185833)
+Drafts are generated using the company’s documented work, the candidate’s profile, and role-relevant résumé projects. Lay uses code-based matching and draft generation, so the local workflow runs without a hosted model or model API key. Account access uses a single owner, a salted scrypt password hash, and revocable HTTP-only sessions. For local access beyond loopback, configure HTTPS and the secure-cookie and setup-code settings in [`.env.example`](.env.example).
 
-For another SMTP provider, copy `.env.example` to `.env`, provide your SMTP settings, and set `TEST_RECIPIENT` to your address. Restart the app. Delivery uses the configured test destination and prefixes the subject with `[Lay test]`. Never commit `.env` or live credentials.
+| Path | What it contains |
+| --- | --- |
+| [`src/`](src/) | React interface built with Vite |
+| [`server/`](server/) | Express API, local SQLite storage, PDF.js parsing, matching, and Nodemailer delivery |
+| [`api/backend.js`](api/backend.js) | Vercel function that runs the Express API with Turso/libSQL |
+| [`data/startups.json`](data/startups.json) | Founder and company directory with source links |
+| [`test/`](test/) | Workspace and API integration tests |
 
-A completed receipt means the SMTP server accepted the test. For ambiguous SMTP failures, the app retains the pending marker to avoid an automatic duplicate. Inspect the configured inbox before making any operational recovery. Follow-up outcomes are recorded manually.
-
-## Data and matching
-
-[`data/startups.json`](data/startups.json) contains 12 India-founded or India-operating startup and scaleup companies and 15 founder profiles. The directory includes first-party company and founder references. Product and skill tags are curated relevance labels. `npm run audit:directory` checks public MX records for the company domains. MX shows domain-level mail routing, while mailbox status and suitability require separate checks.
-
-Matching uses normalized exact overlap and a small alias map. The score adds up to 100 points across skills (44), product interests (18), shared education (14), overlapping past employers (12), and city (12). Each match exposes its contributing facts, and drafts use one grounded angle, the company’s documented product, and the candidate’s own goal. Without overlap, the draft uses a company fact.
-
-## Implementation and checks
-
-- **Frontend** uses React, Vite, Lucide, and locally bundled fonts.
-- **Backend** uses Express, PDF.js for text extraction, and Nodemailer for optional test SMTP.
-- **Storage** uses Node’s `node:sqlite` locally and Turso/libSQL on Vercel. The sourced company and founder directory is loaded from the repository. The database stores profiles, drafts, test deliveries, and outcome events.
-- **Account access** uses a single owner account, a salted scrypt password hash, and revocable HTTP-only sessions stored in SQLite. Install on loopback by default. A non-loopback installation requires an HTTPS reverse proxy and the setup token and secure-cookie settings in `.env.example`.
-- **Tests** run with `npm test`. They cover sign-in and sign-out, a real directory record, TXT and PDF extraction, rank changes, edit conflicts, capture, duplicate protection, a loopback SMTP transaction, persistence, and the Vercel entry point with embedded libSQL.
-
-The app uses no hosted model or API key by default. Public multi-user deployment would require workspace isolation, per-user delivery controls, and retention rules.
-
-The separate [methodology document](docs/Lay%20Methodology.docx) follows the Proofr brief and can be opened in Google Docs. It covers the real-domain email audit, sample contact classification, and the estimated cost per 1,000 founder lookups.
-
-## Submission note
-
-Lay includes 12 Indian startup and scaleup companies and 15 founders, sourced from first-party team pages, founder bios, and company announcements. The real-domain audit found MX records for all 12 companies. The email approach starts with explicitly published professional contacts, records evidence and purpose, and uses mailbox verification only when appropriate. Hunter Starter’s 2,000-credit monthly plan provides a $49 scenario for 1,000 successful lookups and a separate verification pass, before tax and analyst time. The assignment demo uses local test capture.
+The [Proofr methodology document](docs/Lay%20Methodology.docx) covers startup sourcing, email verification, and the estimated cost per 1,000 founder lookups.
