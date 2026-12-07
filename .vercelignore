@@ -1,0 +1,9 @@
+.git
+.env*
+var
+node_modules
+dist
+docs
+test
+*.sqlite*
+*.mailbox-key

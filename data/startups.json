@@ -1,0 +1,95 @@
+[
+  {
+    "id": "postman", "company": "Postman", "sector": "Developer tools", "city": "Bengaluru", "domain": "postman.com", "color": "orange",
+    "product": "an API platform that takes teams from design and testing to documentation and collaboration",
+    "skills": ["API design", "Backend engineering", "JavaScript", "Testing"], "topics": ["Developer tools", "Open source"],
+    "source": "https://www.postman.com/company/about-postman/", "career": "https://www.postman.com/company/careers/",
+    "founders": [
+      {"id": "abhinav-asthana", "name": "Abhinav Asthana", "role": "Co-founder & CEO", "education": ["BITS Pilani"], "companies": ["Yahoo"], "background": "Started Postman as a side project to simplify API testing after beginning his engineering career at Yahoo.", "source": "https://www.postman.com/company/press-media/"},
+      {"id": "ankit-sobti", "name": "Ankit Sobti", "role": "Co-founder & CTO", "education": ["Indian School of Business", "NSUT"], "companies": ["Adobe", "Yahoo"], "background": "Worked in engineering at Adobe and Yahoo before co-founding Postman and leading its core technology group.", "source": "https://www.postman.com/company/press-media/"}
+    ]
+  },
+  {
+    "id": "sarvam", "company": "Sarvam AI", "sector": "AI & data", "city": "Bengaluru", "domain": "sarvam.ai", "color": "purple",
+    "product": "language models and voice tools designed for India’s multilingual needs",
+    "skills": ["Python", "Machine learning", "NLP"], "topics": ["Applied AI", "Open source", "Indian languages"],
+    "source": "https://www.sarvam.ai/about-us", "career": "https://www.sarvam.ai/careers",
+    "founders": [
+      {"id": "pratyush-kumar", "name": "Pratyush Kumar", "role": "Co-founder", "education": [], "companies": [], "background": "Has led open-source AI efforts for Indian languages and co-founded Sarvam in 2023.", "source": "https://www.sarvam.ai/about-us"},
+      {"id": "vivek-raghavan", "name": "Vivek Raghavan", "role": "Co-founder", "education": [], "companies": [], "background": "Worked on India’s digital public infrastructure before co-founding Sarvam in 2023.", "source": "https://www.sarvam.ai/about-us"}
+    ]
+  },
+  {
+    "id": "razorpay", "company": "Razorpay", "sector": "Fintech", "city": "Bengaluru", "domain": "razorpay.com", "color": "blue",
+    "product": "payment and financial infrastructure for Indian businesses",
+    "skills": ["API design", "Backend engineering", "Distributed systems"], "topics": ["Fintech", "Payments"],
+    "source": "https://razorpay.com/investor-relations/governance/", "career": "https://razorpay.com/jobs/",
+    "founders": [
+      {"id": "harshil-mathur", "name": "Harshil Mathur", "role": "Co-founder & CEO", "education": ["IIT Roorkee"], "companies": ["Schlumberger"], "background": "Studied mechanical engineering at IIT Roorkee and worked at Schlumberger before co-founding Razorpay.", "source": "https://razorpay.com/investor-relations/documents/Razorpay_Draft_Abridged_Prospectus_Filing.pdf"},
+      {"id": "shashank-kumar", "name": "Shashank Kumar", "role": "Co-founder & Managing Director", "education": [], "companies": [], "background": "Co-founded Razorpay and serves as a managing director on its board.", "source": "https://razorpay.com/newsroom/leadership-team/"}
+    ]
+  },
+  {
+    "id": "browserstack", "company": "BrowserStack", "sector": "Developer tools", "city": "Mumbai", "domain": "browserstack.com", "color": "orange",
+    "product": "cloud infrastructure for testing websites and apps across browsers and devices",
+    "skills": ["Testing", "JavaScript", "DevOps", "Backend engineering"], "topics": ["Developer tools", "Cloud infrastructure"],
+    "source": "https://www.browserstack.com/company", "career": "https://www.browserstack.com/careers",
+    "founders": [{"id": "ritesh-arora", "name": "Ritesh Arora", "role": "Co-founder & CEO", "education": [], "companies": [], "background": "Co-founded BrowserStack in 2011 after encountering the pain of cross-browser testing while running a previous venture.", "source": "https://www.browserstack.com/company/leadership/ritesh-arora"}]
+  },
+  {
+    "id": "hasura", "company": "Hasura", "sector": "Developer tools", "city": "Bengaluru", "domain": "hasura.io", "color": "blue",
+    "product": "API infrastructure for accessing data across applications and services",
+    "skills": ["API design", "Backend engineering", "GraphQL", "SQL"], "topics": ["Developer tools", "Open source", "Cloud infrastructure"],
+    "source": "https://hasura.io/blog/hasura-year-one-50def1cc7b73", "career": "https://hasura.io/careers",
+    "founders": [{"id": "tanmai-gopal", "name": "Tanmai Gopal", "role": "Co-founder & CEO", "education": [], "companies": [], "background": "Co-founded Hasura and helped build its early Bengaluru team after completing a master’s degree in computer science.", "source": "https://hasura.io/events/ai-engineer-worlds-fair-2025"}]
+  },
+  {
+    "id": "frappe", "company": "Frappe", "sector": "B2B SaaS", "city": "Mumbai", "domain": "frappe.io", "color": "mint",
+    "product": "open-source business software, including ERPNext and the Frappe Framework",
+    "skills": ["Python", "JavaScript", "SQL", "Backend engineering"], "topics": ["Open source", "B2B SaaS"],
+    "source": "https://frappe.io/about", "career": "https://frappe.io/careers",
+    "founders": [{"id": "rushabh-mehta", "name": "Rushabh Mehta", "role": "Founder", "education": [], "companies": [], "background": "Started writing the software that became the Frappe Framework and ERPNext for his family business in 2005.", "source": "https://frappe.io/about/rushabh-mehta"}]
+  },
+  {
+    "id": "dodo", "company": "Dodo Payments", "sector": "Fintech", "city": "Bengaluru", "domain": "dodopayments.com", "color": "purple",
+    "product": "merchant-of-record infrastructure for software companies selling internationally",
+    "skills": ["API design", "Backend engineering", "TypeScript"], "topics": ["Payments", "Fintech", "B2B SaaS"],
+    "source": "https://dodopayments.com/about.html", "career": "https://dodopayments.com/careers.html",
+    "founders": [{"id": "rishabh-goel", "name": "Rishabh Goel", "role": "Founder & CEO", "education": [], "companies": [], "background": "Leads Dodo Payments, which builds global payments infrastructure for software businesses.", "source": "https://dodopayments.com/careers.html"}]
+  },
+  {
+    "id": "cashfree", "company": "Cashfree Payments", "sector": "Fintech", "city": "Bengaluru", "domain": "cashfree.com", "color": "mint",
+    "product": "payments, payouts, and API banking infrastructure for businesses",
+    "skills": ["API design", "Distributed systems", "Backend engineering"], "topics": ["Fintech", "Payments"],
+    "source": "https://www.cashfree.com/news-room/cashfree-payments-appoints-former-rbi-executive-and-npci-md-ceo-mr-abhaya-hota-as-an-independent-director/", "career": "https://www.cashfree.com/careers/",
+    "founders": [{"id": "akash-sinha", "name": "Akash Sinha", "role": "Co-founder & CEO", "education": [], "companies": [], "background": "Started Cashfree with Reeju Dutta in 2015 to build digital payments infrastructure for businesses in India.", "source": "https://www.cashfree.com/blog/cashfree-story-spearheading-payments-gff/"}]
+  },
+  {
+    "id": "zerodha", "company": "Zerodha", "sector": "Fintech", "city": "Bengaluru", "domain": "zerodha.com", "color": "blue",
+    "product": "a discount brokerage and software for investing and trading in India",
+    "skills": ["Backend engineering", "Data engineering", "JavaScript"], "topics": ["Fintech", "Investing"],
+    "source": "https://zerodha.com/about/", "career": "https://careers.zerodha.com/",
+    "founders": [{"id": "nithin-kamath", "name": "Nithin Kamath", "role": "Founder & CEO", "education": [], "companies": [], "background": "Brought his experience as a trader to Zerodha, which he started in 2010 to make brokerage more accessible.", "source": "https://zerodha.com/about/"}]
+  },
+  {
+    "id": "groww", "company": "Groww", "sector": "Fintech", "city": "Bengaluru", "domain": "groww.in", "color": "mint",
+    "product": "an investing platform that simplifies access to financial products in India",
+    "skills": ["Backend engineering", "React", "Data engineering"], "topics": ["Fintech", "Investing"],
+    "source": "https://groww.in/blog/about-groww-founders-journey-investors-and-more", "career": "https://groww.in/careers",
+    "founders": [{"id": "lalit-keshre", "name": "Lalit Keshre", "role": "Co-founder & CEO", "education": [], "companies": ["Flipkart"], "background": "Worked at Flipkart before teaming up with three former colleagues to start Groww in 2016.", "source": "https://groww.in/blog/about-groww-founders-journey-investors-and-more"}]
+  },
+  {
+    "id": "wingify", "company": "Wingify", "sector": "B2B SaaS", "city": "Delhi", "domain": "wingify.com", "color": "orange",
+    "product": "experimentation and optimization tools for websites and apps, including VWO",
+    "skills": ["JavaScript", "Testing", "Data analysis"], "topics": ["B2B SaaS", "Experimentation"],
+    "source": "https://wingify.com/about", "career": "https://wingify.com/careers/",
+    "founders": [{"id": "paras-chopra", "name": "Paras Chopra", "role": "Founder", "education": ["Delhi College of Engineering"], "companies": [], "background": "Started Wingify in 2009 with a background in machine learning and helped launch VWO.", "source": "https://wingify.com/blog/author/paraschopra/page/4/"}]
+  },
+  {
+    "id": "appsmith", "company": "Appsmith", "sector": "Developer tools", "city": "Bengaluru", "domain": "appsmith.com", "color": "purple",
+    "product": "an open-source platform for developers to build internal applications",
+    "skills": ["JavaScript", "TypeScript", "React", "API design"], "topics": ["Developer tools", "Open source", "B2B SaaS"],
+    "source": "https://www.appsmith.com/team", "career": "https://www.appsmith.com/careers",
+    "founders": [{"id": "abhishek-nayak", "name": "Abhishek Nayak", "role": "Co-founder & CEO", "education": [], "companies": [], "background": "Co-founded Appsmith and works on making it easier for developers to build internal tools.", "source": "https://community.appsmith.com/a/abhisheknayak"}]
+  }
+]
