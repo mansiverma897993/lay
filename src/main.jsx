@@ -23,7 +23,14 @@ const pages = {
   delivery: {label: 'Mail settings', icon: Settings2},
 };
 
+let browserRequest;
+
 export async function api(path, method = 'GET', data, uploadType) {
+  if (browserRequest && path !== '/directory' && path !== '/profile/extract') return browserRequest(path, method, data);
+  return serverRequest(path, method, data, uploadType);
+}
+
+async function serverRequest(path, method = 'GET', data, uploadType) {
   const response = await fetch(`/api${path}`, {
     method,
     headers: method === 'GET' ? undefined : {'X-Relay-Request': '1', 'Content-Type': uploadType ?? 'application/json'},
@@ -36,6 +43,16 @@ export async function api(path, method = 'GET', data, uploadType) {
     throw error;
   }
   return result;
+}
+
+async function getSession() {
+  const session = await serverRequest('/session');
+  if (session.storage === 'browser') {
+    ({requestBrowserWorkspace: browserRequest} = await import('./browser-workspace.js'));
+    return browserRequest('/session', 'GET');
+  }
+  browserRequest = undefined;
+  return session;
 }
 
 function readRoute() {
@@ -242,7 +259,7 @@ function App({account, onSignedOut, refreshSession}) {
     <aside className={`sidebar ${mobileOpen ? 'open' : ''}`}>
       <button className="brand" onClick={() => navigate('overview')}><Wordmark /></button>
       <div className="nav-set"><div className="nav-label">WORKSPACE</div>{Object.entries(pages).map(([key, {label, icon: Icon}]) => <a className={`nav-item ${route.page === key ? 'active' : ''}`} aria-current={route.page === key ? 'page' : undefined} href={`#${key}`} key={key} onClick={() => setMobileOpen(false)}><Icon size={19} /> {label}{key === 'outreach' && unread > 0 && <span className="nav-count">{unread}</span>}</a>)}</div>
-      <div className="sidebar-bottom"><div className="side-mode"><span className="side-mode-icon"><ShieldCheck size={17} /></span><div><strong>Delivery mode</strong><small>{workspace?.delivery.mode === 'smtp' ? 'Self-send via SMTP' : 'Local test inbox'}</small></div></div><button className="nav-item help-button" onClick={() => {setHelpOpen(true); setMobileOpen(false);}}><CircleHelp size={18} /> Workspace guide</button><div className="side-user"><span className="user-avatar">{initials(account.name)}</span><span className="side-identity"><strong>{account.name}</strong><small title={account.email}>{account.email}</small></span></div><button className="nav-item signout-item" onClick={signOut} disabled={busy}><LogOut size={17} /> Sign out</button></div>
+      <div className="sidebar-bottom"><div className="side-mode"><span className="side-mode-icon"><ShieldCheck size={17} /></span><div><strong>Delivery mode</strong><small>{workspace?.delivery.mode === 'smtp' ? 'Self-send via SMTP' : 'Local test inbox'}</small></div></div><button className="nav-item help-button" onClick={() => {setHelpOpen(true); setMobileOpen(false);}}><CircleHelp size={18} /> Workspace guide</button><div className="side-user"><span className="user-avatar">{initials(account.name)}</span><span className="side-identity"><strong>{account.name}</strong><small title={account.email}>{account.email}</small></span></div><button className="nav-item signout-item" onClick={signOut} disabled={busy}><LogOut size={17} /> {account.guest ? 'Back to home' : 'Sign out'}</button></div>
     </aside>
     <div className="app-body"><header className="topbar"><div className="crumb"><button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={22} /></button><span>Workspace</span><ChevronRight size={14} /><strong>{pages[route.page].label}</strong></div><div className="top-actions"><button className="global-search" aria-label="Find a founder" onClick={() => setSearchOpen(true)} disabled={!workspace}><Search size={17} /><span>Find a founder</span><kbd>Ctrl K</kbd></button><button className="user-avatar top-avatar" aria-label="Open my profile" onClick={() => navigate('profile')}>{initials(account.name)}</button></div></header>
       <main className="main-content" id="main-content" tabIndex={-1}>
@@ -267,7 +284,7 @@ function SessionGate() {
 
   async function refreshSession() {
     setError('');
-    try { setSession(await api('/session')); }
+    try { setSession(await getSession()); }
     catch (failure) { setError(failure.message); }
   }
 

@@ -65,10 +65,17 @@ A completed SMTP receipt means the mail server accepted the test. If SMTP fails 
 
 ## Deploy on Vercel
 
+### Reviewer access (default)
+
+Import the GitHub repo in Vercel with the repo root, **Vite** framework preset, and **Node.js 22.x**. Deploy and choose **Try workspace** on the homepage. The reviewer workspace works without database credentials or an account. Profiles, saved founders, drafts, and test receipts are saved in the current browser. The Vercel API extracts PDF or TXT content in memory. Reviewers can complete the draft and test-capture workflow, and their workspace is available when they return in the same browser. Clearing the site's browser data clears the workspace.
+
+`/api/health` returns `{"ok":true,"storage":"browser"}` in reviewer mode. Set `LAY_WORKSPACE_MODE=browser` to keep the deployment in reviewer mode even when Turso variables are present.
+
+### Private workspace with shared storage across your devices
+
 1. Create a Turso database and a database auth token with write access. Copy the database URL and auth token into Vercel’s environment settings. [Turso database quickstart](https://docs.turso.tech/quickstart)
-2. Import the GitHub repo in Vercel with the repo root, **Vite** framework preset, and **Node.js 22.x**. `vercel.json` sets the build command and routes `/api/*` on the same domain to the Express function.
-3. Configure the variables below for Production, then deploy. If you enable Preview deployments, use a separate database and token for Preview.
-4. Open the production URL. Check that `/api/health` returns `{"ok":true}`. On the homepage, choose **Create workspace**, enter your private setup code, and create the owner account. Follow the [walkthrough](#3-try-the-full-workflow) to check that a draft and test receipt survive signing out and back in.
+2. Configure the variables below for Production, remove `LAY_WORKSPACE_MODE=browser` if you set it, and redeploy. If you enable Preview deployments, use a separate database and token for Preview.
+3. Open the production URL. Check that `/api/health` returns `{"ok":true}`. On the homepage, choose **Create workspace**, enter your private setup code, and create the owner account. Follow the [walkthrough](#3-try-the-full-workflow) to check persistence. If private database initialization fails, the site opens in reviewer mode and the Vercel function logs the setup error.
 
 | Variable | Value |
 | --- | --- |

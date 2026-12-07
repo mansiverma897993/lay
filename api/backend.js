@@ -1,6 +1,6 @@
 import { createClient } from '@libsql/client/web';
-import { createApp } from '../server/app.js';
-import { directoryMetadata, initializeRemoteDatabase } from '../server/database.js';
+import { createApp, createReviewerApp } from '../server/app.js';
+import { directoryEmployers, directoryMetadata, initializeRemoteDatabase } from '../server/database.js';
 import { createDelivery } from '../server/mail.js';
 import { createMailbox } from '../server/mailbox.js';
 import { remoteStore } from '../server/sql-store.js';
@@ -40,22 +40,18 @@ function sendJson(res, status, body) {
 
 export function createHostedHandler(env, connect = createClient) {
   let appPromise;
+  const reviewerApp = createReviewerApp(directoryEmployers);
   return async (req, res) => {
     const path = apiPath(req);
     if (!path.startsWith('/api/')) return sendJson(res, 404, {error: 'API endpoint not found.'});
     if (path === '/api/directory' && ['GET', 'HEAD'].includes(req.method)) return sendJson(res, 200, directoryMetadata());
 
-    let app;
-    try {
-      appPromise ??= hostedApp(env, connect).catch(error => {
-        appPromise = undefined;
-        throw error;
-      });
-      app = await appPromise;
-    } catch (error) {
-      console.error('Lay API startup failed:', error.code ?? error.name);
-      return sendJson(res, 503, {ok: false, error: 'The hosted workspace database is unavailable. Check the deployment settings.'});
-    }
+    const configured = env.TURSO_DATABASE_URL && env.TURSO_AUTH_TOKEN && (env.WORKSPACE_SETUP_TOKEN?.length ?? 0) >= 16;
+    const useBrowser = env.LAY_WORKSPACE_MODE === 'browser' || !configured;
+    const app = useBrowser ? reviewerApp : await (appPromise ??= hostedApp(env, connect).catch(error => {
+      console.error('Lay is using browser storage because the hosted database could not initialize:', error.code ?? error.name);
+      return reviewerApp;
+    }));
     req.url = path;
     return app(req, res);
   };

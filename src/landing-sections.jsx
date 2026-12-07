@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Building2, Check, Compass, FileText, Inbox, Link2, ListChecks, Mail, Pause, PenLine, Play, Plus, ShieldCheck } from 'lucide-react';
 
-const workflow = [
+const steps = [
   {
     id: 'profile', icon: FileText, label: 'Your background', action: 'Set up your profile',
     summary: 'Use the work you’ve already done.',
@@ -39,15 +39,20 @@ const workflow = [
   },
 ];
 
-const wrap = index => (index + workflow.length) % workflow.length;
+const wrap = index => (index + steps.length) % steps.length;
 
-export function WorkflowShowcase({directory, enter, ready}) {
+export function WorkflowShowcase({directory, enter, ready, browser}) {
   const [selection, setSelection] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [inView, setInView] = useState(false);
   const [keyboardFocus, setKeyboardFocus] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const stageRef = useRef(null);
+  const workflow = browser ? steps.map(step => step.id === 'delivery' ? {
+    ...step, label: 'Test delivery', summary: 'Review the test in your workspace.',
+    title: 'Check the message before you send it.', description: 'Approve a test from the draft editor. Lay saves the receipt in your browser’s outreach history.',
+    rows: ['Reviewed subject and message', 'Links to your profiles and portfolio', 'Capture receipt in your outreach history'],
+  } : step) : steps;
   const stage = workflow[selection];
   const spinning = playing && inView && !keyboardFocus && !reducedMotion;
 
@@ -131,7 +136,7 @@ export function WorkflowShowcase({directory, enter, ready}) {
   </section>;
 }
 
-export function MailShowcase({enter, ready}) {
+export function MailShowcase({enter, ready, browser}) {
   return <section className="landing-story-section landing-mail-section" id="gmail-setup" aria-labelledby="mail-story-title">
     <div className="landing-mail-art" data-reveal>
       <img src="/letterpress.webp" width="1240" height="827" alt="" loading="lazy" className="landing-mail-photo" />
@@ -140,15 +145,15 @@ export function MailShowcase({enter, ready}) {
         <span className="mail-paper-icon"><Mail size={27} strokeWidth={1.55} /></span><h3>Test delivery</h3>
         <ul>
           <li><Inbox size={19} /><span><strong>Workspace inbox</strong><small>Capture and review the test locally.</small></span></li>
-          <li><Link2 size={19} /><span><strong>Connected Gmail</strong><small>Send the test to your own address.</small></span></li>
+          {!browser && <li><Link2 size={19} /><span><strong>Connected Gmail</strong><small>Send the test to your own address.</small></span></li>}
         </ul>
       </div>
     </div>
     <div className="landing-mail-copy" data-reveal>
       <h2 id="mail-story-title">Read it like <em>a recipient would.</em></h2>
-      <p>Connect Gmail in Mail settings with a Google app password. Once you approve a draft, send a test from the connected mailbox to your own inbox and check how the subject, body, and links look.</p>
+      <p>{browser ? 'Review the subject, body, and links, then approve a test. The receipt appears in the workspace’s outreach history.' : 'Connect Gmail in Mail settings with a Google app password. Once you approve a draft, send a test from the connected mailbox to your own inbox and check how the subject, body, and links look.'}</p>
       <button className="button button-primary" disabled={!ready} onClick={() => enter('delivery')}><Mail size={17} /> Open mail settings <ArrowRight size={17} /></button>
-      <div className="mail-note"><ShieldCheck size={18} /> The Proofr workspace sends approved tests to your own inbox.</div>
+      <div className="mail-note"><ShieldCheck size={18} /> {browser ? 'The browser workspace captures tests without sending email.' : 'The Proofr workspace sends approved tests to your own inbox.'}</div>
     </div>
   </section>;
 }
@@ -160,16 +165,16 @@ const questions = [
   {title: 'What happens to my uploaded CV?', answer: 'The uploaded document is processed in memory. Lay saves the profile fields you review and choose to keep.'},
 ];
 
-export function LandingQuestions() {
+export function LandingQuestions({browser}) {
   const [expanded, setExpanded] = useState(0);
 
   return <section className="landing-story-section landing-questions" aria-labelledby="questions-title">
-    <div data-reveal><h2 id="questions-title">A few practical questions.</h2><p>What to expect before you create a profile or connect Gmail.</p></div>
+    <div data-reveal><h2 id="questions-title">A few practical questions.</h2><p>{browser ? 'What to expect before you create a profile or capture a test.' : 'What to expect before you create a profile or connect Gmail.'}</p></div>
     <div className="landing-accordion" data-reveal>{questions.map(({title, answer}, index) => {
       const open = expanded === index;
       return <div key={title} className="landing-question" data-expanded={open}>
         <h3><button type="button" aria-expanded={open} aria-controls={`landing-answer-${index}`} onClick={() => setExpanded(open ? -1 : index)}>{title}<Plus size={18} /></button></h3>
-        <div className="landing-answer" id={`landing-answer-${index}`} aria-hidden={!open}><div><p>{answer}</p></div></div>
+        <div className="landing-answer" id={`landing-answer-${index}`} aria-hidden={!open}><div><p>{browser && index === 0 ? 'You can try the browser workspace without any account. Tests are captured in this browser.' : answer}</p></div></div>
       </div>;
     })}</div>
   </section>;

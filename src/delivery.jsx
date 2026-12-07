@@ -7,6 +7,11 @@ export function DeliveryPage({delivery, account, mutate, busy}) {
   const [editing, setEditing] = useState(false);
   const connected = delivery.provider === 'gmail';
 
+  if (account.guest) return <>
+    <div className="page-heading"><div><h1>Mail settings</h1><p>Review test delivery in your browser workspace.</p></div></div>
+    <section className="panel import-panel"><span className="stat-icon sky"><Inbox size={20} /></span><h2>Workspace test inbox</h2><p>Choose Test send on a draft to save a receipt in Outreach. This browser workspace captures tests without sending email.</p></section>
+  </>;
+
   async function connect(event) {
     event.preventDefault();
     const result = await mutate('/mailbox', 'PUT', {email, password}, 'Gmail is connected for test delivery.');

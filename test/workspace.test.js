@@ -12,8 +12,62 @@ import { createApp } from '../server/app.js';
 import { openDatabase } from '../server/database.js';
 import { createDelivery } from '../server/mail.js';
 import { createMailbox } from '../server/mailbox.js';
+import { requestBrowserWorkspace } from '../src/browser-workspace.js';
 
 const credentials = {name: 'Workspace Owner', email: 'owner@example.test', password: 'private-test-password'};
+
+test('Vercel without database credentials offers guest access and stateless CV import', async t => {
+  const handler = createHostedHandler({}, () => assert.fail('Guest mode should not connect to a database'));
+  const server = createServer(handler).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const origin = `http://127.0.0.1:${server.address().port}/api/backend?__lay_path=`;
+  const health = await fetch(origin + 'health');
+  assert.equal(health.status, 200);
+  assert.deepEqual(await health.json(), {ok: true, storage: 'browser'});
+  assert.deepEqual(await (await fetch(origin + 'session')).json(), {storage: 'browser'});
+  const resume = await fetch(origin + 'profile/extract', {
+    method: 'POST', headers: {'X-Relay-Request': '1', 'Content-Type': 'application/pdf'},
+    body: pdfFixture([credentials.name, 'SKILLS', 'Python, SQL, JavaScript']),
+  });
+  assert.equal(resume.status, 200);
+  assert.equal((await resume.json()).facts.name, credentials.name);
+  assert.equal((await fetch(origin + 'workspace')).status, 404);
+});
+
+test('browser workspaces isolate visitors and retain drafts, capture receipts and outcomes', () => {
+  function browser() {
+    const values = new Map();
+    const storage = {getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value)};
+    return (path, method = 'GET', body) => requestBrowserWorkspace(path, method, body, storage);
+  }
+  const review = browser();
+  assert.equal(review('/session').account, null);
+  assert.equal(review('/session', 'POST').account.guest, true);
+  const profile = {name: credentials.name, education: [], companies: [], skills: ['Python'], interests: []};
+  assert.equal(review('/profile', 'PUT', profile).profile.name, credentials.name);
+  assert.equal(review('/founders/rushabh-mehta/saved', 'PUT', {saved: true}).founders.find(person => person.id === 'rushabh-mehta').saved, true);
+  const created = review('/founders/rushabh-mehta/draft', 'POST');
+  const id = created.draftId;
+  const path = `/drafts/${id}`;
+  const draft = created.drafts[0];
+  assert.equal(draft.id, id);
+  assert.match(draft.subject, /Frappe/);
+  const edited = review(path, 'PATCH', {subject: 'Python work and Frappe', body: draft.body, updatedAt: draft.updated_at}).drafts[0];
+  assert.throws(() => review(path, 'PATCH', {subject: draft.subject, body: draft.body, updatedAt: draft.updated_at}), {status: 409});
+  const receipt = review(`${path}/send`, 'POST', {confirmed: true, updatedAt: edited.updated_at});
+  assert.equal(receipt.drafts[0].status, 'captured');
+  assert.throws(() => review(`${path}/send`, 'POST', {confirmed: true, updatedAt: edited.updated_at}), {status: 409});
+  review(`${path}/outcome`, 'PATCH', {status: 'replied', note: 'Follow-up recorded'});
+  assert.equal(review('/session', 'DELETE').account, null);
+  review('/session', 'POST');
+  assert.equal(review('/workspace').drafts[0].note, 'Follow-up recorded');
+  assert.equal(review(`${path}/activity`).delivery.mode, 'capture');
+  const another = browser();
+  another('/session', 'POST');
+  assert.equal(another('/workspace').profile.name, '');
+  assert.deepEqual(another('/workspace').drafts, []);
+});
 
 test('the Vercel entry point routes requests and persists capture delivery through the libSQL store', async t => {
   const client = createClient({url: ':memory:'});

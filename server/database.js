@@ -86,6 +86,10 @@ export function directoryMetadata() {
   return {companies: directory.map(({id, company, sector, source}) => ({id, name: company, sector, source})), founderCount: directory.reduce((count, company) => count + company.founders.length, 0)};
 }
 
+export function directoryEmployers() {
+  return [...new Set(directory.flatMap(company => company.founders.flatMap(founder => founder.companies)))];
+}
+
 function seedStatements() {
   const statements = [];
   for (const {founders, ...startup} of directory) {

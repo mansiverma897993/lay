@@ -24,7 +24,7 @@ function mergeProjects(current, imported) {
 }
 
 export function ProfilePage({profile, account, mutate, busy, navigate}) {
-  const [form, setForm] = useState(() => formFrom({...profile, name: profile.name || account.name}));
+  const [form, setForm] = useState(() => formFrom({...profile, name: profile.name || (account.guest ? '' : account.name)}));
   const [uploading, setUploading] = useState(false);
   const [upload, setUpload] = useState(null);
   const [dragged, setDragged] = useState(false);

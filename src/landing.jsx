@@ -102,7 +102,9 @@ export function Landing({session, sessionError, retry, onSession}) {
   const [intent, setIntent] = useState('');
   const [destination, setDestination] = useState('');
   const [directory, setDirectory] = useState(null);
+  const [openError, setOpenError] = useState('');
   const content = useRef(null);
+  const browser = session?.storage === 'browser';
   useEffect(() => {
     let active = true;
     api('/directory').then(data => { if (active) setDirectory(data); }).catch(() => {});
@@ -120,13 +122,19 @@ export function Landing({session, sessionError, retry, onSession}) {
     for (const section of content.current.querySelectorAll('[data-reveal]')) observer.observe(section);
     return () => observer.disconnect();
   }, []);
-  function enter(destination = '') {
+  async function enter(destination = '') {
+    if (browser) {
+      setOpenError('');
+      try { onSession(await api('/session', 'POST'), false, destination); }
+      catch (error) { setOpenError(error.message); }
+      return;
+    }
     setDestination(destination);
     setIntent(session?.needsSetup ? 'setup' : 'signin');
   }
-  const action = session?.needsSetup ? 'Create workspace' : 'Open workspace';
+  const action = browser ? 'Try workspace' : session?.needsSetup ? 'Create workspace' : 'Open workspace';
   return <div className="landing">
-    <header className="landing-header"><a className="brand landing-brand" href="#home" aria-label="Lay home"><Wordmark /></a><nav className="landing-nav" aria-label="Site navigation"><a href="#how-it-works">How it works</a><a href="#directory">Directory</a><a href="#gmail-setup">Gmail setup</a></nav><button className="button button-secondary landing-signin" disabled={!session} onClick={() => enter()}>{session?.needsSetup ? 'Create account' : 'Sign in'} <ArrowUpRight size={16} /></button></header>
+    <header className="landing-header"><a className="brand landing-brand" href="#home" aria-label="Lay home"><Wordmark /></a><nav className="landing-nav" aria-label="Site navigation"><a href="#how-it-works">How it works</a><a href="#directory">Directory</a><a href="#gmail-setup">{browser ? 'Test delivery' : 'Gmail setup'}</a></nav><button className="button button-secondary landing-signin" disabled={!session} onClick={() => enter()}>{browser ? 'Try workspace' : session?.needsSetup ? 'Create account' : 'Sign in'} <ArrowUpRight size={16} /></button></header>
     <main id="home" className="landing-main" ref={content}>
       <section className="landing-hero" aria-labelledby="landing-title">
         <div className="landing-copy">
@@ -134,15 +142,16 @@ export function Landing({session, sessionError, retry, onSession}) {
           <h1 id="landing-title">A better first <em>introduction.</em></h1>
           <p className="landing-description">Find Indian startup founders whose work connects with yours. Upload your CV to see why each founder matches, then turn your most relevant projects into a cold email you can make your own.</p>
           <div className="landing-actions"><button className="button button-primary" onClick={() => enter()} disabled={!session}>{action} <ArrowRight size={18} /></button><a className="landing-text-link" href="#directory">Explore the directory <ArrowUpRight size={16} /></a></div>
-          <p className="landing-delivery-note"><ShieldCheck size={17} /> <a href="#gmail-setup">Connect Gmail to send a test to your own inbox.</a></p>
+          <p className="landing-delivery-note"><ShieldCheck size={17} /> {browser ? 'Your profile, drafts, and test receipts stay in this browser.' : <a href="#gmail-setup">Connect Gmail to send a test to your own inbox.</a>}</p>
           {sessionError && <p className="landing-error" role="alert">{sessionError} <button className="text-button" onClick={retry}>Try again</button></p>}
+          {openError && <p className="landing-error" role="alert">{openError}</p>}
         </div>
         <HeroArtwork />
       </section>
       <StartupDirectory directory={directory} onBrowse={() => enter('discover')} ready={Boolean(session)} />
-      <WorkflowShowcase directory={directory} enter={enter} ready={Boolean(session)} />
-      <MailShowcase enter={enter} ready={Boolean(session)} />
-      <LandingQuestions />
+      <WorkflowShowcase directory={directory} enter={enter} ready={Boolean(session)} browser={browser} />
+      <MailShowcase enter={enter} ready={Boolean(session)} browser={browser} />
+      <LandingQuestions browser={browser} />
       <LandingCallToAction enter={enter} ready={Boolean(session)} />
     </main>
     <footer className="landing-footer"><a className="brand landing-brand" href="#home" aria-label="Lay home"><Wordmark /></a><span>Founder outreach for India’s startup ecosystem</span></footer>
